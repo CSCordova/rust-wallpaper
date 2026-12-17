@@ -1,0 +1,23 @@
+# Compilaciones y ejecutables generados
+/target/
+
+# Rust instalado localmente, descargas y temporales
+/.tools/
+
+# Motor de video descargado
+/runtime/*.dll
+
+# Registros y respaldos temporales
+*.log
+*.rs.bk
+
+# Configuración privada local
+.env
+.env.*
+!.env.example
+
+# Archivos generados por Windows
+Thumbs.db
+Desktop.ini
+
+/.vs/
