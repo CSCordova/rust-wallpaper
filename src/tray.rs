@@ -2,7 +2,6 @@ use crate::{
     engine::{Command, Status},
     platform::wide,
 };
-use luma_wallpaper::model::{Playback, Settings};
 use std::{
     collections::hash_map::DefaultHasher,
     hash::{Hash, Hasher},
@@ -10,6 +9,7 @@ use std::{
     sync::{mpsc, Arc, Mutex},
     thread,
 };
+use ur_wallpaper::model::{Playback, Settings};
 use windows_sys::Win32::{
     Foundation::{
         CloseHandle, GetLastError, BOOL, ERROR_ALREADY_EXISTS, HANDLE, HWND, LPARAM, LRESULT,
@@ -38,6 +38,8 @@ const STOP_MENU: usize = 3;
 const EXIT_MENU: usize = 4;
 
 pub fn identity() -> String {
+    // Keep the identity shared with installed versions so both executable
+    // names address the same tray instance instead of running two engines.
     let mut hash = DefaultHasher::new();
     Settings::path()
         .to_string_lossy()
@@ -53,7 +55,7 @@ impl Instance {
             let handle = CreateMutexW(null(), 0, wide(&format!("Local\\{}", identity())).as_ptr());
             if handle.is_null() {
                 return Err(format!(
-                    "No se pudo iniciar Luma: {}",
+                    "No se pudo iniciar ur-wallpaper: {}",
                     std::io::Error::last_os_error()
                 ));
             }
@@ -202,7 +204,7 @@ impl Tray {
             let hwnd = CreateWindowExW(
                 WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
                 name.as_ptr(),
-                wide("Luma · Bandeja").as_ptr(),
+                wide("ur-wallpaper · Bandeja").as_ptr(),
                 0,
                 0,
                 0,
@@ -215,13 +217,13 @@ impl Tray {
             );
             if hwnd.is_null() {
                 DestroyIcon(icon);
-                let _ = ready_tx.send(Err("No se pudo crear la bandeja de Luma.".into()));
+                let _ = ready_tx.send(Err("No se pudo crear la bandeja de ur-wallpaper.".into()));
                 return;
             }
             if !add_icon(hwnd, icon) {
                 DestroyWindow(hwnd);
                 DestroyIcon(icon);
-                let _ = ready_tx.send(Err("Windows no pudo añadir Luma a la bandeja. Mantén abierta la galería e inténtalo de nuevo.".into()));
+                let _ = ready_tx.send(Err("Windows no pudo añadir ur-wallpaper a la bandeja. Mantén abierta la galería e inténtalo de nuevo.".into()));
                 return;
             }
             let _ = ready_tx.send(Ok(hwnd as usize));
@@ -265,7 +267,7 @@ unsafe fn icon_data(hwnd: HWND, icon: HICON) -> NOTIFYICONDATAW {
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
     data.uCallbackMessage = ICON_MESSAGE;
     data.hIcon = icon;
-    let tip = wide("Luma · Fondos de pantalla");
+    let tip = wide("ur-wallpaper · Fondos de pantalla");
     data.szTip[..tip.len()].copy_from_slice(&tip);
     data
 }
@@ -319,7 +321,12 @@ unsafe fn menu(hwnd: HWND, state: &State) {
         wide("Quitar fondo").as_ptr(),
     );
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
-    AppendMenuW(menu, MF_STRING, EXIT_MENU, wide("Salir de Luma").as_ptr());
+    AppendMenuW(
+        menu,
+        MF_STRING,
+        EXIT_MENU,
+        wide("Salir de ur-wallpaper").as_ptr(),
+    );
     let mut point: POINT = std::mem::zeroed();
     GetCursorPos(&mut point);
     SetForegroundWindow(hwnd);

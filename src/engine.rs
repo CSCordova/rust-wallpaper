@@ -2,10 +2,6 @@ use crate::{
     platform::{monitors, wide, Monitor},
     video::Video,
 };
-use luma_wallpaper::{
-    media::Media,
-    model::{placement, playback_policy, AppliedWallpaper, Playback, Settings},
-};
 use std::{
     cell::Cell,
     collections::{BTreeMap, HashMap},
@@ -14,6 +10,10 @@ use std::{
     sync::{mpsc, Arc, Mutex},
     thread,
     time::{Duration, Instant},
+};
+use ur_wallpaper::{
+    media::Media,
+    model::{placement, playback_policy, AppliedWallpaper, Playback, Settings},
 };
 use windows_sys::{
     core::GUID,
@@ -241,6 +241,7 @@ impl Surface {
             .ok_or("La pantalla elegida ya no está conectada. Actualiza la lista de pantallas.")?
             .clone();
         let host = desktop_host()?;
+        // Native class name retained for compatibility with existing diagnostics.
         let class_name = wide("LumaWallpaperSurface");
         let instance = GetModuleHandleW(null());
         let class = WNDCLASSW {
@@ -264,7 +265,7 @@ impl Surface {
                 | WS_EX_TRANSPARENT
                 | if host.layered { WS_EX_LAYERED } else { 0 },
             class_name.as_ptr(),
-            wide("Luma · Fondo").as_ptr(),
+            wide("ur-wallpaper · Fondo").as_ptr(),
             WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
             point.x,
             point.y,
@@ -330,7 +331,7 @@ impl Surface {
         &self,
         media: &Media,
         index: usize,
-        fit: luma_wallpaper::model::Fit,
+        fit: ur_wallpaper::model::Fit,
     ) -> Result<(), String> {
         let dc = GetDC(self.hwnd);
         if dc.is_null() {

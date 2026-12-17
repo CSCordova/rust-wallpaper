@@ -1,4 +1,4 @@
-# Luma
+# ur-wallpaper
 
 Aplicación de escritorio en **Rust para Windows 10/11** que pone imágenes, GIF y videos
 locales detrás de los iconos del escritorio. Sin cuentas, servidores, catálogo
@@ -6,13 +6,13 @@ remoto ni telemetría. Los archivos permanecen donde los guardaste.
 
 ## Usar la aplicación
 
-1. Abre `luma-wallpaper.exe`.
+1. Abre `ur-wallpaper.exe`.
 2. Usa **Importar → Carpeta existente…** para vincular una carpeta real o arrástrala a la ventana.
 3. Abre un álbum, selecciona un fondo y elige la pantalla y el encuadre.
 4. Pulsa **Usar como fondo**. Los cambios de ajustes también se confirman con ese botón.
-5. Cierra la ventana cuando quieras: Luma continúa en la bandeja y conserva el fondo.
+5. Cierra la ventana cuando quieras: ur-wallpaper continúa en la bandeja y conserva el fondo.
    El icono de luna permite abrir la galería, pausar, reanudar o quitar el fondo.
-   **Salir de Luma** termina el proceso y deja visible tu fondo anterior de Windows.
+   **Salir de ur-wallpaper** termina el proceso y deja visible tu fondo anterior de Windows.
 
 La galería tiene tema oscuro, álbumes con portadas, miniaturas grandes, búsqueda
 en la vista actual y filtros de imágenes, GIF o videos. **Mi galería**, **Álbumes** y
@@ -31,8 +31,8 @@ El menú contextual permite
 modifican los archivos reales, actualizan las referencias guardadas y no
 sobrescriben destinos existentes. No se modifica una raíz vinculada ni se
 siguen enlaces a otras carpetas. Desvincular una carpeta o quitar una referencia
-no borra archivos. Si los mueves fuera de Luma, actualiza la carpeta con **F5**.
-Al salir de Luma, las copias o movimientos ya iniciados terminan antes de salir
+no borra archivos. Si los mueves fuera de ur-wallpaper, actualiza la carpeta con **F5**.
+Al salir de ur-wallpaper, las copias o movimientos ya iniciados terminan antes de salir
 y se guardan sus referencias actualizadas.
 Puedes usar **Ctrl+F** para buscar, **F2** para renombrar y doble clic para
 aplicar un fondo.
@@ -44,17 +44,18 @@ y otro a la 2, 3, etc. Cada pantalla tiene sus propios botones **Pausar** y
 **Quitar fondo**. El menú de la bandeja controla todas a la vez.
 
 En **Preferencias → Iniciar con Windows** puedes activar o desactivar el arranque
-automático para tu usuario. Luma restaura las asignaciones aplicadas correctamente
+automático para tu usuario. ur-wallpaper restaura las asignaciones aplicadas correctamente
 con su pantalla, encuadre y límites, sin abrir la galería. Se guardan los nombres
 de dispositivo de Windows; las pantallas desconectadas conservan su asignación
 sin trasladarla a otra. Examinar o previsualizar otro archivo no cambia los fondos
 guardados. Quitar un fondo también elimina su restauración. Reabrir el ejecutable muestra la misma
 instancia; no crea otro motor.
 
-El registro usa únicamente el valor `LumaWallpaper` de
+El registro usa el valor `ur-wallpaper` de
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, con la ruta entre comillas
-y los argumentos `--background --resume`. Si mueves el ejecutable, desactiva y
-reactiva la opción para actualizar la ruta. No necesita servicio ni administrador.
+y los argumentos `--background --resume`. Al iniciar con esta opción activada,
+se actualiza la ruta del ejecutable y se retira el registro antiguo `LumaWallpaper`.
+No necesita servicio ni administrador.
 
 Argumentos opcionales: `--resume` restaura los fondos guardados; `--background` inicia
 en la bandeja; `--quit` pide salir a la instancia actual. Al migrar desde una
@@ -137,7 +138,7 @@ Usa el script para que LLD y las herramientas de importación estén disponibles
 no modifica el PATH del sistema. Se usa LLD para evitar incompatibilidades entre
 las bibliotecas de importación de Windows y el enlazador GNU.
 
-El ejecutable se genera en `target/release/luma-wallpaper.exe`. La primera
+El ejecutable se genera en `target/release/ur-wallpaper.exe`. La primera
 compilación descarga las dependencias; la aplicación no necesita Internet.
 Para distribuirlo, copia también `target/release/runtime`. La DLL de libmpv se
 descarga de la compilación LGPL x86_64 oficial y se comprueba con SHA-256.
@@ -162,6 +163,8 @@ reproducir un video. Licencia y fuentes correspondientes en `runtime/NOTICE.md`.
   protección de archivos, migración de ajustes y tamaño de las vistas previas.
 
 Los ajustes se guardan en `%LOCALAPPDATA%/LumaWallpaper/settings.json`.
+Se conserva este nombre interno por compatibilidad con los ajustes y álbumes
+existentes; el cambio a ur-wallpaper no mueve ni borra tus fondos.
 La interfaz usa OpenGL; las imágenes/GIF usan buffers BGRX y GDI, y los videos
 usan libmpv con Direct3D 11 en el mismo proceso. No hay navegador ni reproductor
 externo. Los escaneos y operaciones de archivos se ejecutan bajo
@@ -170,11 +173,11 @@ demanda; no hay indexador, servidor, watcher recursivo ni servicio en la nube.
 ## Compatibilidad del escritorio
 
 La integración con las capas de Explorer no es una API pública de Microsoft.
-Luma detecta el escritorio clásico (hijo de `WorkerW`) y la composición de Windows
+ur-wallpaper detecta el escritorio clásico (hijo de `WorkerW`) y la composición de Windows
 11 24H2 o posterior (hijo de `Progman`, con `WS_EX_LAYERED`, debajo de los iconos
 y encima del fondo de Windows). El ejecutable incorpora el manifiesto de Windows
 necesario para componer ventanas hijas y manejar monitores con distintas escalas.
-Si no se encuentra un contenedor compatible, Luma muestra un error.
+Si no se encuentra un contenedor compatible, ur-wallpaper muestra un error.
 Tras reiniciar Explorer, desconectar la pantalla o cambiar su resolución, puede
 ser necesario actualizar las pantallas y volver a aplicar el fondo.
 
@@ -195,4 +198,4 @@ no sustituye verificar visualmente que la imagen se ve en el monitor elegido.
 
 Fondos panorámicos extendidos entre pantallas y escenas interactivas locales.
 
-Código de Luma: MIT. Motor opcional de video: LGPL (consulta `runtime/NOTICE.md`).
+Código de ur-wallpaper: MIT. Motor opcional de video: LGPL (consulta `runtime/NOTICE.md`).

@@ -1,8 +1,8 @@
-use luma_wallpaper::{
+use std::path::{Path, PathBuf};
+use ur_wallpaper::{
     library::{self, Kind},
     model::{AppliedWallpaper, MonitorTarget, Settings},
 };
-use std::path::{Path, PathBuf};
 
 #[test]
 fn targets_one_all_or_a_subset_of_three_monitors_without_duplicates() {

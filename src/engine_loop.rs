@@ -244,7 +244,7 @@ pub(super) unsafe fn run(
                             token += 1;
                             generations.insert(id.clone(), token);
                             pending.remove(&id);
-                            if luma_wallpaper::library::is_video(&config.path) {
+                            if ur_wallpaper::library::is_video(&config.path) {
                                 work.push((config, None));
                             } else {
                                 let _ = load_tx.send((token, config));
@@ -299,20 +299,20 @@ pub(super) unsafe fn run(
                     *cache = cache
                         .drain()
                         .map(|(path, value)| {
-                            (luma_wallpaper::library::remap(&path, &old, &new), value)
+                            (ur_wallpaper::library::remap(&path, &old, &new), value)
                         })
                         .collect();
                     drop(cache);
                     for slot in slots.values_mut().chain(pending.values_mut()) {
                         slot.config.path =
-                            luma_wallpaper::library::remap(&slot.config.path, &old, &new);
+                            ur_wallpaper::library::remap(&slot.config.path, &old, &new);
                     }
                     let mut state = status.lock().unwrap_or_else(|e| e.into_inner());
                     for config in &mut state.desired {
-                        config.path = luma_wallpaper::library::remap(&config.path, &old, &new);
+                        config.path = ur_wallpaper::library::remap(&config.path, &old, &new);
                     }
                     if let Some(config) = &mut state.applied {
-                        config.path = luma_wallpaper::library::remap(&config.path, &old, &new);
+                        config.path = ur_wallpaper::library::remap(&config.path, &old, &new);
                     }
                     state.revision += 1;
                 }

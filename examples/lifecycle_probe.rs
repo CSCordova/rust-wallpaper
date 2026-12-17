@@ -1,10 +1,10 @@
-//! Read-only integration assertions for a running Luma in the current profile.
-use luma_wallpaper::model::Settings;
+//! Read-only integration assertions for a running ur-wallpaper in the current profile.
 use std::{
     collections::hash_map::DefaultHasher,
     hash::{Hash, Hasher},
     ptr::{null, null_mut},
 };
+use ur_wallpaper::model::Settings;
 use windows_sys::Win32::{
     Foundation::{BOOL, HWND, LPARAM},
     Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED},
@@ -38,7 +38,7 @@ unsafe extern "system" fn top(hwnd: HWND, data: LPARAM) -> BOOL {
     let probe = &mut *(data as *mut Probe);
     let mut pid = 0;
     GetWindowThreadProcessId(hwnd, &mut pid);
-    if pid == probe.pid && text(hwnd) == "Luma · Fondos locales" {
+    if pid == probe.pid && text(hwnd) == "ur-wallpaper · Fondos locales" {
         probe.gui = hwnd;
     }
     EnumChildWindows(hwnd, Some(child), data);
@@ -56,11 +56,11 @@ fn main() {
             .collect();
         let tray = FindWindowW(class.as_ptr(), null());
         if std::env::args().any(|a| a == "--assert-stopped") {
-            assert!(tray.is_null(), "Luma sigue ejecutándose");
-            println!("PASS: Luma salió y quitó su bandeja");
+            assert!(tray.is_null(), "ur-wallpaper sigue ejecutándose");
+            println!("PASS: ur-wallpaper salió y quitó su bandeja");
             return;
         }
-        assert!(!tray.is_null(), "No se encontró la bandeja de Luma");
+        assert!(!tray.is_null(), "No se encontró la bandeja de ur-wallpaper");
         let mut pid = 0;
         GetWindowThreadProcessId(tray, &mut pid);
         let mut probe = Probe {

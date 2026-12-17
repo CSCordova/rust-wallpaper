@@ -27,8 +27,8 @@ fn main() {
     resource.extend(header(manifest.len() as u32, 24, 1, 0x1030));
     resource.extend(manifest);
     resource.resize(resource.len().next_multiple_of(4), 0);
-    let path = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR")).join("luma.res");
+    let path = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR")).join("ur-wallpaper.res");
     fs::write(&path, resource).expect("write manifest resource");
-    println!("cargo:rustc-link-arg-bin=luma-wallpaper={}", path.display());
+    println!("cargo:rustc-link-arg-bin=ur-wallpaper={}", path.display());
     println!("cargo:rustc-link-arg-examples={}", path.display());
 }

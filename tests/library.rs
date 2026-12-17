@@ -1,12 +1,12 @@
-use luma_wallpaper::{
-    library::{self, Kind},
-    media::{Media, MediaFrame},
-    model::{AppliedWallpaper, Fit, Settings},
-};
 use std::{
     fs,
     path::PathBuf,
     time::{Duration, SystemTime, UNIX_EPOCH},
+};
+use ur_wallpaper::{
+    library::{self, Kind},
+    media::{Media, MediaFrame},
+    model::{AppliedWallpaper, Fit, Settings},
 };
 
 struct Sandbox(PathBuf);
@@ -16,8 +16,10 @@ impl Sandbox {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let path =
-            std::env::temp_dir().join(format!("luma-library-test-{}-{unique}", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "ur-wallpaper-library-test-{}-{unique}",
+            std::process::id()
+        ));
         fs::create_dir(&path).unwrap();
         Self(path)
     }
@@ -33,7 +35,7 @@ impl Drop for Sandbox {
                 .file_name()
                 .unwrap()
                 .to_string_lossy()
-                .starts_with("luma-library-test-")
+                .starts_with("ur-wallpaper-library-test-")
         {
             let _ = fs::remove_dir_all(real);
         }

@@ -54,7 +54,10 @@ fn main() {
         let mut surfaces: Vec<HWND> = Vec::new();
         EnumWindows(Some(top), &mut surfaces as *mut _ as LPARAM);
         if std::env::args().any(|arg| arg == "--assert-layered") {
-            assert!(!surfaces.is_empty(), "No hay un fondo de Luma aplicado");
+            assert!(
+                !surfaces.is_empty(),
+                "No hay un fondo de ur-wallpaper aplicado"
+            );
             let icons = FindWindowExW(
                 shell,
                 std::ptr::null_mut(),

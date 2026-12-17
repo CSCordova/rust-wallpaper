@@ -6,7 +6,8 @@ use windows_sys::Win32::{
 };
 
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const VALUE_NAME: &str = "LumaWallpaper";
+const VALUE_NAME: &str = "ur-wallpaper";
+const LEGACY_VALUE_NAME: &str = "LumaWallpaper";
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
 }
@@ -21,7 +22,7 @@ pub fn command(executable: &Path) -> Result<Vec<u16>, String> {
     command.extend("\" --background --resume".encode_utf16());
     // Windows documents a 260-character limit for Run values.
     if command.len() > 259 {
-        return Err("La ruta de Luma es demasiado larga para el inicio de Windows. Muévela a una carpeta más corta.".into());
+        return Err("La ruta de ur-wallpaper es demasiado larga para el inicio de Windows. Muévela a una carpeta más corta.".into());
     }
     command.push(0);
     Ok(command)
@@ -67,14 +68,22 @@ pub fn set_enabled(enabled: bool) -> Result<(), String> {
         } else {
             RegDeleteValueW(key, wide(VALUE_NAME).as_ptr())
         };
-        RegCloseKey(key);
-        if result == ERROR_SUCCESS || (!enabled && result == ERROR_FILE_NOT_FOUND) {
-            Ok(())
-        } else {
-            Err(format!(
+        if result != ERROR_SUCCESS && (enabled || result != ERROR_FILE_NOT_FOUND) {
+            RegCloseKey(key);
+            return Err(format!(
                 "No se pudo cambiar el inicio con Windows ({result})."
-            ))
+            ));
         }
+        // Replace the old Run value only after the new command was saved.
+        // Disabling startup also removes an entry left by an older version.
+        let legacy = RegDeleteValueW(key, wide(LEGACY_VALUE_NAME).as_ptr());
+        RegCloseKey(key);
+        if legacy != ERROR_SUCCESS && legacy != ERROR_FILE_NOT_FOUND {
+            return Err(format!(
+                "No se pudo actualizar el registro anterior de inicio ({legacy})."
+            ));
+        }
+        Ok(())
     }
 }
 
@@ -83,12 +92,21 @@ mod tests {
     use super::*;
     #[test]
     fn startup_quotes_spaces_and_always_starts_in_background() {
-        let text = String::from_utf16_lossy(&command(Path::new("C:\\Mis apps\\Luma.exe")).unwrap());
-        assert_eq!(text, "\"C:\\Mis apps\\Luma.exe\" --background --resume\0");
+        let text = String::from_utf16_lossy(
+            &command(Path::new("C:\\Mis apps\\ur-wallpaper.exe")).unwrap(),
+        );
+        assert_eq!(
+            text,
+            "\"C:\\Mis apps\\ur-wallpaper.exe\" --background --resume\0"
+        );
     }
     #[test]
     fn rejects_command_injection_and_overlong_run_paths() {
-        assert!(command(Path::new("C:\\Luma\" --other.exe")).is_err());
-        assert!(command(Path::new(&format!("C:\\{}\\Luma.exe", "a".repeat(260)))).is_err());
+        assert!(command(Path::new("C:\\ur-wallpaper\" --other.exe")).is_err());
+        assert!(command(Path::new(&format!(
+            "C:\\{}\\ur-wallpaper.exe",
+            "a".repeat(260)
+        )))
+        .is_err());
     }
 }

@@ -134,7 +134,7 @@ impl Thumbnails {
     }
 
     pub fn get(&mut self, path: &Path, album: bool) -> Option<(egui::TextureId, egui::Vec2)> {
-        if !album && luma_wallpaper::library::is_video(path) {
+        if !album && ur_wallpaper::library::is_video(path) {
             return None;
         }
         self.clock += 1;
@@ -175,8 +175,8 @@ fn decode(path: &Path, album: bool) -> Result<egui::ColorImage, String> {
             .filter_map(Result::ok)
             .filter(|e| {
                 e.file_type().is_ok_and(|t| t.is_file())
-                    && luma_wallpaper::library::supported(&e.path())
-                    && !luma_wallpaper::library::is_video(&e.path())
+                    && ur_wallpaper::library::supported(&e.path())
+                    && !ur_wallpaper::library::is_video(&e.path())
             })
             .map(|e| e.path())
             .collect::<Vec<_>>();
@@ -225,7 +225,8 @@ mod tests {
     use super::*;
     #[test]
     fn gif_cover_decodes_only_the_first_frame_even_for_long_animations() {
-        let path = std::env::temp_dir().join(format!("luma-thumb-{}.gif", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("ur-wallpaper-thumb-{}.gif", std::process::id()));
         {
             let mut encoder = image::codecs::gif::GifEncoder::new(File::create(&path).unwrap());
             for _ in 0..1501 {

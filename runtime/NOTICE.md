@@ -1,6 +1,6 @@
-# Motor de video de Luma
+# Motor de video de ur-wallpaper
 
-Luma carga dinámicamente **libmpv**; su código Rust conserva la licencia MIT.
+ur-wallpaper carga dinámicamente **libmpv**; su código Rust conserva la licencia MIT.
 La DLL de Windows se distribuye bajo LGPL: consulta `LICENSE.LGPL` y conserva
 este aviso, la licencia y `build-details.md` al copiar la carpeta `runtime`.
 Puedes reemplazar la DLL por una compilación compatible con la API C 2 de libmpv.

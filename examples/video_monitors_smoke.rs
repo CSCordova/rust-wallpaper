@@ -16,15 +16,15 @@ mod tray {
 #[cfg(debug_assertions)]
 fn main() {
     use engine::{Command, Engine};
-    use luma_wallpaper::{
-        media::Media,
-        model::{AppliedWallpaper, MonitorTarget, Playback, Settings},
-    };
     use std::{
         path::PathBuf,
         sync::{mpsc, Arc},
         thread,
         time::{Duration, Instant},
+    };
+    use ur_wallpaper::{
+        media::Media,
+        model::{AppliedWallpaper, MonitorTarget, Playback, Settings},
     };
     let args: Vec<_> = std::env::args_os().skip(1).map(PathBuf::from).collect();
     assert_eq!(args.len(), 3, "Pass MP4, WebM and PNG fixture paths");

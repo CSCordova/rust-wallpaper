@@ -1,5 +1,5 @@
 [package]
-name = "luma-wallpaper"
+name = "ur-wallpaper"
 version = "0.1.0"
 edition = "2021"
 description = "Fondos de escritorio locales, hechos en Rust para Windows"

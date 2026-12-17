@@ -5,11 +5,6 @@ use crate::{
     tray,
 };
 use eframe::egui::{self, Color32, FontId, RichText, Vec2};
-use luma_wallpaper::{
-    library::{self, Entry, Kind, Listing},
-    media::Media,
-    model::{Fit, MonitorTarget, Playback, Settings},
-};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
     path::{Path, PathBuf},
@@ -17,6 +12,11 @@ use std::{
     sync::{mpsc, Arc},
     thread,
     time::{Duration, Instant},
+};
+use ur_wallpaper::{
+    library::{self, Entry, Kind, Listing},
+    media::Media,
+    model::{Fit, MonitorTarget, Playback, Settings},
 };
 
 const BASE: Color32 = Color32::from_rgb(17, 19, 25);
@@ -94,7 +94,7 @@ enum Dialog {
     },
 }
 
-pub struct Luma {
+pub struct WallpaperApp {
     ui_ctx: egui::Context,
     settings: Settings,
     engine: Engine,
@@ -144,7 +144,7 @@ fn preview_image(media: &Media, index: usize) -> egui::ColorImage {
     egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], &rgba)
 }
 
-impl Luma {
+impl WallpaperApp {
     pub fn new(
         cc: &eframe::CreationContext<'_>,
         resume: bool,
@@ -209,7 +209,7 @@ impl Luma {
                 applied.restore(&mut settings);
             }
         }
-        if enable_autostart {
+        if enable_autostart || settings.start_with_windows {
             match startup::set_enabled(true) {
                 Ok(()) => {
                     settings.start_with_windows = true;
@@ -552,7 +552,7 @@ impl Luma {
             .is_err()
         {
             self.scanning = false;
-            self.error = Some("El explorador se detuvo. Reinicia Luma.".into());
+            self.error = Some("El explorador se detuvo. Reinicia ur-wallpaper.".into());
         }
     }
 
@@ -681,7 +681,7 @@ impl Luma {
         }
         if self.load_tx.send((self.load_id, path)).is_err() {
             self.loading = false;
-            self.error = Some("El lector de archivos se detuvo. Reinicia Luma.".into());
+            self.error = Some("El lector de archivos se detuvo. Reinicia ur-wallpaper.".into());
         }
     }
 
@@ -779,7 +779,7 @@ impl Luma {
         self.notice = None;
         if self.fs_tx.send(task).is_err() {
             self.working = 0;
-            self.error = Some("El explorador se detuvo. Reinicia Luma.".into());
+            self.error = Some("El explorador se detuvo. Reinicia ur-wallpaper.".into());
         }
     }
 
@@ -886,7 +886,7 @@ impl Luma {
                     ui.painter().circle_filled(rect.center(), 13.0, BLUE);
                     ui.painter()
                         .circle_filled(rect.center() + Vec2::new(5.0, -5.0), 11.0, PANEL);
-                    ui.label(RichText::new("luma").size(29.0).strong());
+                    ui.label(RichText::new("ur-wallpaper").size(18.0).strong());
                 });
                 ui.add_space(32.0);
                 for (filter, label) in [(0, "Mi galería"), (1, "Álbumes"), (2, "Sin álbum")] {
@@ -1424,7 +1424,7 @@ impl Luma {
             let screen = egui::Rect::from_center_size(rect.center(), size);
             painter.rect_filled(screen, 0.0, Color32::from_rgb(15, 21, 32));
             let size = texture.size_vec2();
-            let (source, dest) = luma_wallpaper::model::placement(
+            let (source, dest) = ur_wallpaper::model::placement(
                 size.x as i32,
                 size.y as i32,
                 screen.width() as i32,
@@ -1738,7 +1738,7 @@ impl Luma {
         let mut open = true;
         egui::Window::new("Preferencias").open(&mut open).collapsible(false).resizable(false).default_width(420.0)
             .anchor(egui::Align2::CENTER_CENTER,Vec2::ZERO).show(ctx,|ui|{
-            ui.label(RichText::new("Luma, sin interrumpirte").size(22.0).strong());
+            ui.label(RichText::new("ur-wallpaper, sin interrumpirte").size(22.0).strong());
             ui.add_space(12.0);
             if ui.checkbox(&mut self.settings.start_with_windows,"Iniciar con Windows").changed(){
                 match startup::set_enabled(self.settings.start_with_windows){Ok(())=>self.changed(),Err(error)=>{self.settings.start_with_windows = !self.settings.start_with_windows;self.error=Some(error);}}
@@ -1756,7 +1756,7 @@ impl Luma {
             ui.label(RichText::new("Los cambios se usan al aplicar un fondo. Los videos mantienen sus FPS originales, sin audio y con GPU cuando está disponible. Para menor consumo, usa 1080p a 24–30 FPS.").size(12.0).color(MUTED));
             ui.add_space(15.0);ui.separator();ui.add_space(8.0);
             ui.label("Cerrar la ventana mantiene tu fondo en la bandeja.");
-            if ui.button("Salir de Luma").clicked(){self.exit_requested=true;ctx.request_repaint();}
+            if ui.button("Salir de ur-wallpaper").clicked(){self.exit_requested=true;ctx.request_repaint();}
             if let Some(error)=&self.error{ui.colored_label(Color32::from_rgb(249,181,174),error);}
         });
         self.show_settings = open;
@@ -1905,7 +1905,7 @@ impl Luma {
     }
 }
 
-impl eframe::App for Luma {
+impl eframe::App for WallpaperApp {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         self.owner = frame
             .window_handle()
@@ -2024,7 +2024,7 @@ impl eframe::App for Luma {
         self.persist(ctx);
     }
 }
-impl Drop for Luma {
+impl Drop for WallpaperApp {
     fn drop(&mut self) {
         // Finish queued mutations before the process exits, and persist any
         // remapped references whose result arrived after the window closed.

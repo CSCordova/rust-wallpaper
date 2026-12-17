@@ -1,6 +1,5 @@
 //! Thread-confined libmpv client. Frames stay in the native D3D11 renderer;
 //! Rust never copies or preloads video frames.
-use luma_wallpaper::model::Fit;
 use std::{
     ffi::{c_char, c_int, c_void, CStr, CString},
     path::Path,
@@ -8,6 +7,7 @@ use std::{
     rc::Rc,
     time::{Duration, Instant},
 };
+use ur_wallpaper::model::Fit;
 use windows_sys::Win32::{
     Foundation::{FreeLibrary, HMODULE, HWND},
     System::LibraryLoader::{
@@ -54,7 +54,7 @@ impl Api {
         let path = std::env::current_exe()
             .map_err(|e| e.to_string())?
             .parent()
-            .ok_or("Ruta de Luma inválida")?
+            .ok_or("Ruta de ur-wallpaper inválida")?
             .join("runtime/libmpv-2.dll");
         #[cfg(debug_assertions)]
         let path = if path.is_file() {
@@ -63,7 +63,7 @@ impl Api {
             std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("runtime/libmpv-2.dll")
         };
         if !path.is_file() {
-            return Err("Falta el motor de video. Coloca la carpeta runtime junto a Luma (scripts/setup-video.ps1).".into());
+            return Err("Falta el motor de video. Coloca la carpeta runtime junto a ur-wallpaper (scripts/setup-video.ps1).".into());
         }
         let wide: Vec<u16> = path
             .as_os_str()
@@ -102,7 +102,8 @@ impl Api {
             if version >> 16 != 2 {
                 FreeLibrary(module);
                 return Err(
-                    "Versión incompatible de libmpv. Usa el motor incluido con Luma.".into(),
+                    "Versión incompatible de libmpv. Usa el motor incluido con ur-wallpaper."
+                        .into(),
                 );
             }
             Ok(Rc::new(Self {

@@ -2,11 +2,11 @@ use image::{
     codecs::gif::{GifEncoder, Repeat},
     Delay, Frame, Rgba, RgbaImage,
 };
-use luma_wallpaper::media::Media;
 use std::{
     path::PathBuf,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+use ur_wallpaper::media::Media;
 
 struct TempFile(PathBuf);
 impl TempFile {
@@ -15,9 +15,10 @@ impl TempFile {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        Self(
-            std::env::temp_dir().join(format!("luma-test-{}-{id}.{extension}", std::process::id())),
-        )
+        Self(std::env::temp_dir().join(format!(
+            "ur-wallpaper-test-{}-{id}.{extension}",
+            std::process::id()
+        )))
     }
 }
 impl Drop for TempFile {

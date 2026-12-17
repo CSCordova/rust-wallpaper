@@ -1,7 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 #[cfg(not(target_os = "windows"))]
-compile_error!("Luma necesita Windows 10 u 11 para integrarse con el escritorio.");
+compile_error!("ur-wallpaper necesita Windows 10 u 11 para integrarse con el escritorio.");
 
 mod app;
 mod engine;
@@ -57,7 +57,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         renderer: eframe::Renderer::Glow,
         viewport: eframe::egui::ViewportBuilder::default()
-            .with_title("Luma · Fondos locales")
+            .with_title("ur-wallpaper · Fondos locales")
             .with_visible(!background)
             .with_taskbar(!background)
             .with_icon(app_icon())
@@ -68,10 +68,10 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "Luma",
+        "ur-wallpaper",
         options,
         Box::new(move |cc| {
-            Ok(Box::new(app::Luma::new(
+            Ok(Box::new(app::WallpaperApp::new(
                 cc,
                 resume || background,
                 background,

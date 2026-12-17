@@ -151,6 +151,8 @@ impl Settings {
     }
 
     pub fn path() -> PathBuf {
+        // Stable on-disk name: retain existing settings and locally owned albums
+        // across the application rename without moving the user's files.
         std::env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)
             .unwrap_or_else(std::env::temp_dir)
