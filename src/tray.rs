@@ -15,10 +15,7 @@ use windows_sys::Win32::{
         CloseHandle, GetLastError, BOOL, ERROR_ALREADY_EXISTS, HANDLE, HWND, LPARAM, LRESULT,
         POINT, WPARAM,
     },
-    Graphics::{
-        Dwm::{DwmSetWindowAttribute, DWMWA_CLOAK},
-        Gdi::*,
-    },
+    Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_CLOAK},
     System::{
         LibraryLoader::GetModuleHandleW,
         Threading::{CreateMutexW, GetCurrentProcessId},
@@ -418,42 +415,13 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM
 }
 
 unsafe fn create_icon() -> HICON {
-    let mut info: BITMAPINFO = std::mem::zeroed();
-    info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
-    info.bmiHeader.biWidth = 32;
-    info.bmiHeader.biHeight = -32;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    let mut bits = null_mut();
-    let bitmap = CreateDIBSection(null_mut(), &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
-    if bitmap.is_null() {
-        return null_mut();
-    }
-    let pixels = std::slice::from_raw_parts_mut(bits as *mut u32, 32 * 32);
-    pixels.fill(0);
-    for y in 0..32_i32 {
-        for x in 0..32_i32 {
-            if (x - 15).pow(2) + (y - 17).pow(2) <= 13_i32.pow(2)
-                && (x - 21).pow(2) + (y - 12).pow(2) > 12_i32.pow(2)
-            {
-                pixels[(y * 32 + x) as usize] = 0xffa7b8ff;
-            }
-        }
-    }
-    let mask_bytes = [0u8; 128];
-    let mask = CreateBitmap(32, 32, 1, 1, mask_bytes.as_ptr().cast());
-    if mask.is_null() {
-        DeleteObject(bitmap);
-        return null_mut();
-    }
-    let icon = CreateIconIndirect(&ICONINFO {
-        fIcon: 1,
-        xHotspot: 0,
-        yHotspot: 0,
-        hbmMask: mask,
-        hbmColor: bitmap,
-    });
-    DeleteObject(mask);
-    DeleteObject(bitmap);
-    icon
+    // No LR_SHARED: this handle is owned by the tray and destroyed on shutdown.
+    LoadImageW(
+        GetModuleHandleW(null()),
+        std::ptr::without_provenance(1),
+        IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON).max(16),
+        GetSystemMetrics(SM_CYSMICON).max(16),
+        LR_DEFAULTCOLOR,
+    ) as HICON
 }

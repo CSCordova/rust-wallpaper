@@ -95,6 +95,7 @@ enum Dialog {
 }
 
 pub struct WallpaperApp {
+    logo: Option<egui::TextureHandle>,
     ui_ctx: egui::Context,
     settings: Settings,
     engine: Engine,
@@ -388,6 +389,7 @@ impl WallpaperApp {
             }
         });
         let mut app = Self {
+            logo: None,
             ui_ctx: cc.egui_ctx.clone(),
             settings,
             error,
@@ -484,6 +486,7 @@ impl WallpaperApp {
         self.media = None;
         self.texture = None;
         self.thumbnails.set_visible(false);
+        self.logo = None;
         self.entries.clear();
         self.filtered.clear();
         tray::cloak(self.owner, true);
@@ -881,11 +884,22 @@ impl WallpaperApp {
             .frame(egui::Frame::new().fill(PANEL).inner_margin(18.0))
             .show(ctx, |ui| {
                 ui.add_space(12.0);
+                let logo_id = self
+                    .logo
+                    .get_or_insert_with(|| {
+                        let icon = crate::app_icon();
+                        ctx.load_texture(
+                            "app-logo",
+                            egui::ColorImage::from_rgba_unmultiplied(
+                                [icon.width as usize, icon.height as usize],
+                                &icon.rgba,
+                            ),
+                            egui::TextureOptions::LINEAR,
+                        )
+                    })
+                    .id();
                 ui.horizontal(|ui| {
-                    let (rect, _) = ui.allocate_exact_size(Vec2::splat(30.0), egui::Sense::hover());
-                    ui.painter().circle_filled(rect.center(), 13.0, BLUE);
-                    ui.painter()
-                        .circle_filled(rect.center() + Vec2::new(5.0, -5.0), 11.0, PANEL);
+                    ui.image((logo_id, Vec2::splat(30.0)));
                     ui.label(RichText::new("ur-wallpaper").size(18.0).strong());
                 });
                 ui.add_space(32.0);

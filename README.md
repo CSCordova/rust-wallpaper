@@ -11,7 +11,7 @@ remoto ni telemetría. Los archivos permanecen donde los guardaste.
 3. Abre un álbum, selecciona un fondo y elige la pantalla y el encuadre.
 4. Pulsa **Usar como fondo**. Los cambios de ajustes también se confirman con ese botón.
 5. Cierra la ventana cuando quieras: ur-wallpaper continúa en la bandeja y conserva el fondo.
-   El icono de luna permite abrir la galería, pausar, reanudar o quitar el fondo.
+   El icono de ur-wallpaper permite abrir la galería, pausar, reanudar o quitar el fondo.
    **Salir de ur-wallpaper** termina el proceso y deja visible tu fondo anterior de Windows.
 
 La galería tiene tema oscuro, álbumes con portadas, miniaturas grandes, búsqueda
@@ -146,6 +146,11 @@ No se instala ningún códec ni se modifica el PATH. El motor se carga solo al
 reproducir un video. Licencia y fuentes correspondientes en `runtime/NOTICE.md`.
 
 ## Organización
+
+El logo original se conserva en `assets/logo.png`. `scripts/make-icons.ps1`
+genera `assets/app.ico` (16–256 px) y `assets/icon-64.png`, manteniendo su proporción.
+Estos archivos se versionan e incrustan al compilar; la aplicación no necesita
+archivos de icono externos para ejecutarse.
 
 - `src/app.rs`: ventana nativa con egui/eframe y carga de archivos en segundo plano.
 - `src/media.rs`: decodificación, presupuesto de memoria y temporización del GIF.

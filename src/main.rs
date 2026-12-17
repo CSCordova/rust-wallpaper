@@ -12,21 +12,13 @@ mod tray;
 mod video;
 
 fn app_icon() -> eframe::egui::IconData {
-    let mut rgba = vec![0; 64 * 64 * 4];
-    for y in 0..64_i32 {
-        for x in 0..64_i32 {
-            let moon = (x - 30).pow(2) + (y - 33).pow(2) <= 26_i32.pow(2);
-            let cutout = (x - 41).pow(2) + (y - 24).pow(2) <= 23_i32.pow(2);
-            if moon && !cutout {
-                let offset = ((y * 64 + x) * 4) as usize;
-                rgba[offset..offset + 4].copy_from_slice(&[78, 104, 187, 255]);
-            }
-        }
-    }
+    let icon = image::load_from_memory(include_bytes!("../assets/icon-64.png"))
+        .expect("embedded application icon")
+        .into_rgba8();
     eframe::egui::IconData {
-        rgba,
-        width: 64,
-        height: 64,
+        width: icon.width(),
+        height: icon.height(),
+        rgba: icon.into_raw(),
     }
 }
 
