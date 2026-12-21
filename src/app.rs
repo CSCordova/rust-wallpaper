@@ -249,6 +249,12 @@ impl WallpaperApp {
         if hidden {
             tray::cloak(owner, true);
             tray::shell_visible(owner, false);
+            // Keep native paint delivery enabled behind the DWM cloak. eframe
+            // 0.31 can stay in Poll if an invisible HWND drops a pending redraw.
+            cc.egui_ctx
+                .send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            cc.egui_ctx
+                .send_viewport_cmd(egui::ViewportCommand::Visible(true));
         } else if background {
             cc.egui_ctx
                 .send_viewport_cmd(egui::ViewportCommand::Visible(true));
@@ -494,7 +500,10 @@ impl WallpaperApp {
         if let Err(error) = self.settings.save() {
             self.error = Some(error);
         }
-        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+        // The DWM cloak hides the gallery without disabling WM_PAINT delivery.
+        // SW_HIDE would let eframe's pending redraw leave its loop in Poll.
+        // Minimize once to release keyboard focus while keeping WS_VISIBLE.
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
     }
 
     fn show(&mut self, ctx: &egui::Context) {
@@ -1935,10 +1944,18 @@ impl eframe::App for WallpaperApp {
         self.accept_results(ctx);
         self.sync_engine();
         if self.hidden {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+            // Viewport commands request a repaint, so issue them only when
+            // changing visibility, never on every hidden frame.
             self.persist(ctx);
             return;
         }
+        if ctx.input(|i| i.viewport().minimized == Some(true)) {
+            self.preview_playing = false;
+            self.thumbnails.set_visible(false);
+            self.persist(ctx);
+            return;
+        }
+        self.thumbnails.set_visible(true);
         self.thumbnails.poll(ctx);
         let drops = ctx.input(|i| {
             i.raw

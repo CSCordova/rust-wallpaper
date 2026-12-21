@@ -97,6 +97,8 @@ Esta versión no reproduce HTML ni proyectos de Steam Wallpaper Engine.
 - Al ocultar la galería se liberan sus miniaturas y su vista previa. El fondo
   conserva sus propios datos. Las notificaciones nativas despiertan la interfaz
   oculta solo cuando hay trabajo, sin un temporizador de refresco.
+- Al minimizar también se detienen la vista previa animada y las solicitudes de miniaturas;
+  los fondos del escritorio siguen con su reproducción independiente.
 - La vista previa usa como máximo 480 × 300 píxeles, calculados sin crear otra
   copia RGBA de la imagen completa. La carga inicial ocurre fuera del hilo UI.
 - Pausa configurable por batería y aplicaciones que cubren cada pantalla.
